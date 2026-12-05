@@ -1,0 +1,22 @@
+## 0.3.0
+
+- Two modes in the window: share a keyboard (Linux) or receive one (Linux,
+  macOS) as a virtual MIDI input. The receiver finds sharers by itself;
+  their own link over TCP, with heartbeats and every held note let go when it
+  drops. Picks are kept and carried on at the next start.
+- A macOS build, with `install_macos.sh`.
+- The Audio MIDI Setup way moved to the terminal command only.
+- Fixed: stopping left `aseqdump` running and never finished.
+
+## 0.2.0
+
+- A window: the Mac's address and port, the keyboard, Start/Stop, the status
+  and a log, with the Mac's setup steps. `install.sh` adds it to the app menu.
+- Options kept in `~/.config/network_midi/settings.conf`, shared with the
+  command.
+- Stopping while still inviting the Mac stops at once.
+
+## 0.1.0
+
+- `list`, `set`, `show` and `send`: a Linux MIDI keyboard to a Mac's network
+  MIDI session.

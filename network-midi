@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs the tool from anywhere: ./network-midi send
+set -euo pipefail
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec dart run --verbosity=error "$dir/bin/network_midi.dart" "$@"
