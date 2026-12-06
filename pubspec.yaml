@@ -1,6 +1,6 @@
 name: network_midi_setup
 description: Sends a MIDI keyboard on Linux to a Mac over the network, as an RTP-MIDI (AppleMIDI) network session.
-version: 0.3.0
+version: 0.3.1
 publish_to: none
 
 environment:

@@ -43,7 +43,7 @@ void main() {
       onReceivers: receivers.add,
       keyboards: ({all = false}) async => const [AlsaPort('40:0', 'CASIO')],
       messages: (_) => keys.stream,
-      announceTo: InternetAddress.loopbackIPv4,
+      announceTo: () async => [InternetAddress.loopbackIPv4],
     );
     sharing = sharer.run(name: 'Studio PC');
   });
@@ -156,4 +156,30 @@ void main() {
     await receiving;
     await silent.close();
   }, timeout: const Timeout(Duration(seconds: 15)));
+
+  test('given a keyboard whose messages end at once '
+      'when it is shared '
+      'then it is started again calmly, not in a tight loop', () async {
+    sharer.stop();
+    await sharing;
+    var starts = 0;
+    final failing = KeyboardSharer(
+      onLog: (_) {},
+      onState: (_, _) {},
+      onReceivers: (_) {},
+      keyboards: ({all = false}) async => const [AlsaPort('40:0', 'CASIO')],
+      messages: (_) {
+        starts++;
+        return const Stream.empty();
+      },
+      announceTo: () async => const [],
+    );
+
+    final run = failing.run(name: 'x');
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+    failing.stop();
+    await run;
+
+    expect(starts, inInclusiveRange(2, 4));
+  });
 }

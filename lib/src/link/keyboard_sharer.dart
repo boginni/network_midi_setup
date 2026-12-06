@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import '../aconnect_listing.dart';
 import '../alsa_input.dart';
 import '../held_notes.dart';
+import 'broadcast_addresses.dart';
 import 'link_frames.dart';
 import 'shared_keyboard.dart';
 
@@ -22,10 +23,10 @@ class KeyboardSharer {
     required this.onReceivers,
     Future<List<AlsaPort>> Function({bool all})? keyboards,
     Stream<List<int>> Function(String port)? messages,
-    InternetAddress? announceTo,
+    Future<List<InternetAddress>> Function()? announceTo,
   }) : _keyboards = keyboards ?? listKeyboards,
        _messages = messages ?? keyboardMessages,
-       _announceTo = announceTo ?? InternetAddress('255.255.255.255');
+       _announceTo = announceTo ?? broadcastAddresses;
 
   final void Function(String message) onLog;
 
@@ -34,7 +35,8 @@ class KeyboardSharer {
   final void Function(List<String> receivers) onReceivers;
   final Future<List<AlsaPort>> Function({bool all}) _keyboards;
   final Stream<List<int>> Function(String port) _messages;
-  final InternetAddress _announceTo;
+  final Future<List<InternetAddress>> Function() _announceTo;
+  List<InternetAddress> _targets = const [];
 
   final _held = HeldNotes();
   final _receivers = <Socket>{};
@@ -65,9 +67,15 @@ class KeyboardSharer {
         ..broadcastEnabled = true;
       var keyboard = '';
       void announce() => _announce(name, keyboard, server.port);
-      _beat = Timer.periodic(heartbeatEvery, (_) {
+      _targets = await _announceTo();
+      var beats = 0;
+      _beat = Timer.periodic(heartbeatEvery, (_) async {
         announce();
         _sendAll(heartbeat);
+        // A hotspot or a cable may come up after sharing started.
+        if (++beats % 5 == 0) {
+          _targets = await _announceTo();
+        }
       });
       announce();
       onLog('Shared as "$name", on port ${server.port}.');
@@ -97,6 +105,11 @@ class KeyboardSharer {
         keyboard = '';
         if (why.isNotEmpty) {
           onLog(why);
+          // Never straight back: a keyboard that fails at once would spin.
+          await Future.any([
+            Future<void>.delayed(const Duration(seconds: 1)),
+            stopped.future,
+          ]);
         }
       }
     } finally {
@@ -166,21 +179,20 @@ class KeyboardSharer {
   }
 
   void _announce(String name, String keyboard, int port) {
-    try {
-      _announcer?.send(
-        utf8.encode(
-          SharedKeyboard.announcement(
-            id: _id,
-            name: name,
-            keyboard: keyboard,
-            port: port,
-          ),
-        ),
-        _announceTo,
-        discoveryPort,
-      );
-    } on SocketException {
-      // No network right now: the next second tries again.
+    final announcement = utf8.encode(
+      SharedKeyboard.announcement(
+        id: _id,
+        name: name,
+        keyboard: keyboard,
+        port: port,
+      ),
+    );
+    for (final target in _targets) {
+      try {
+        _announcer?.send(announcement, target, discoveryPort);
+      } on SocketException {
+        // That network is down right now: the next second tries again.
+      }
     }
   }
 

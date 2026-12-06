@@ -1,3 +1,10 @@
+## 0.3.1
+
+- Announces on every network this machine is on, so a Mac on its Wi-Fi
+  hotspot finds it (the general broadcast only leaves by the default route).
+- A keyboard that stops at once is started again after a second, not in a
+  tight loop.
+
 ## 0.3.0
 
 - Two modes in the window: share a keyboard (Linux) or receive one (Linux,
