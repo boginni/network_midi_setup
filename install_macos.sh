@@ -25,7 +25,7 @@ elif [[ $# -gt 0 ]]; then
 fi
 
 if pgrep -x "Network MIDI" >/dev/null; then
-  echo "Network MIDI is running; quit it first so it can be replaced." >&2
+  echo "Network MIDI is running; quit it first (menu bar icon > Quit) so it can be replaced." >&2
   exit 1
 fi
 

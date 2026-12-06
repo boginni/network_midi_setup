@@ -1,3 +1,12 @@
+## Unreleased
+
+- Linux: closing the window hides it in the panel's tray and the app carries
+  on sharing or receiving; the tray icon shows it again or quits. Opening the
+  app again brings back the one running. Where the desktop has no tray,
+  closing quits as before.
+- macOS: the same with an icon in the menu bar; a closed window leaves the
+  Dock and Cmd+Tab until shown again.
+
 ## 0.3.1
 
 - Announces on every network this machine is on, so a Mac on its Wi-Fi

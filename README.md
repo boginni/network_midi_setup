@@ -41,6 +41,16 @@ Both need to be on the same network. If the keyboard doesn't show up (some
 Wi-Fi networks block finding devices), open **Not in the list? Connect by
 address** and type the address the sharing computer shows under its button.
 
+On Linux, closing the window doesn't stop it: it goes on in the background,
+with an icon in the top bar's tray. Click the icon for **Show Network MIDI**
+or **Quit**; opening the app from the menu also brings the window back. (This
+needs a tray: Ubuntu has one; plain GNOME needs the AppIndicator extension.
+Without one, closing the window quits.)
+
+On the Mac it's the same, with a piano-keys icon in the menu bar: a closed
+window leaves the Dock and Cmd+Tab until you pick **Show Network MIDI** there
+(or open the app again).
+
 Settings are kept in `~/.config/network_midi/settings.conf`.
 
 ## How it works

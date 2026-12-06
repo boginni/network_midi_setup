@@ -22,6 +22,16 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
   }
+
+  // The close button and Cmd+W only hide the window; the app keeps running
+  // with its icon in the menu bar (see AppDelegate).
+  override func performClose(_ sender: Any?) {
+    if let delegate = NSApp.delegate as? AppDelegate {
+      delegate.hideWindow()
+    } else {
+      super.performClose(sender)
+    }
+  }
 }
 
 // A CoreMIDI virtual source: every Mac app lists it as a MIDI input, and
